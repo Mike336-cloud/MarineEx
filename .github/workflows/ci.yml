@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: marinex
+          POSTGRES_PASSWORD: marinex_dev_password
+          POSTGRES_DB: marinex_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U marinex -d marinex_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://marinex:marinex_dev_password@localhost:5432/marinex_test?schema=public
+      JWT_ACCESS_SECRET: ci-test-access-secret-at-least-32-chars
+      JWT_REFRESH_SECRET: ci-test-refresh-secret-at-least-32-chars
+      COOKIE_SECRET: ci-test-cookie-secret-at-least-32-chars
+      ALLOW_DEMO_SEED: "true"
+      DEMO_SEED_PASSWORD: MaritimeDemo!2026
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Generate Prisma client and migrate
+        run: |
+          pnpm db:generate
+          pnpm db:migrate:deploy
+
+      - name: Verify seed idempotency
+        run: |
+          pnpm db:seed
+          pnpm db:seed
+
+      - name: Typecheck and lint
+        run: |
+          pnpm typecheck
+          pnpm lint
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Integration tests
+        run: pnpm test:integration
+
+      - name: Production build
+        run: pnpm build
+

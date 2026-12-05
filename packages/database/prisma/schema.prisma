@@ -1,0 +1,1401 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum UserRole {
+  CANDIDATE
+  EMPLOYER
+  TRAINING_PROVIDER
+  SERVICE_PROVIDER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_VERIFICATION
+}
+
+enum OrganisationType {
+  MARITIME_EMPLOYER
+  TRAINING_PROVIDER
+  TECHNICAL_SERVICE_PROVIDER
+  PORT_LOGISTICS
+  SHIP_REPAIR
+}
+
+enum OrganisationMemberRole {
+  OWNER
+  MANAGER
+  TECHNICAL_LEAD
+  MEMBER
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum VerificationTargetType {
+  ORGANISATION
+  QUALIFICATION
+  CERTIFICATE
+  IDENTITY
+}
+
+enum ProficiencyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  LIMITED
+  UNAVAILABLE
+}
+
+enum OpportunityType {
+  FULL_TIME
+  FREELANCE
+  SHORT_TERM_CONTRACT
+  GRADUATE_OPPORTUNITY
+  INTERNSHIP
+  SUPERVISED_PLACEMENT
+  TECHNICAL_COORDINATION
+  CADETSHIP
+}
+
+enum WorkMode {
+  ONSITE
+  HYBRID
+  REMOTE
+  VESSEL_BASED
+  PORT_BASED
+}
+
+enum CompensationType {
+  MONTHLY_SALARY
+  FIXED_PROJECT
+  DAILY_RATE
+  STIPEND
+  UNPAID_SUPERVISED
+}
+
+enum OpportunityStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+  CLOSED
+  CANCELLED
+}
+
+enum ModerationStatus {
+  APPROVED
+  FLAGGED
+  REMOVED
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  SHORTLISTED
+  INTERVIEW
+  OFFERED
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum EngagementStatus {
+  PENDING_ACCEPTANCE
+  ACTIVE
+  SUBMITTED_FOR_REVIEW
+  REVISION_REQUESTED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  SUBMITTED
+  REVISION_REQUESTED
+  APPROVED
+}
+
+enum DeliverableStatus {
+  SUBMITTED
+  REVISION_REQUESTED
+  APPROVED
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum PaymentStatus {
+  PLANNED
+  INVOICED
+  SETTLED
+  CANCELLED
+}
+
+enum ServiceUrgency {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum SensitivityLevel {
+  PUBLIC_SUMMARY
+  RESTRICTED_ORG
+  CONFIDENTIAL_PARTIES
+}
+
+enum ServiceRequestStatus {
+  OPEN
+  MATCHING
+  ASSIGNED
+  IN_PROGRESS
+  PENDING_SIGN_OFF
+  RESOLVED
+  CANCELLED
+}
+
+enum ServiceAssignmentStatus {
+  PROPOSED
+  SELECTED
+  DECLINED
+  COMPLETED
+}
+
+enum KnowledgeReviewStatus {
+  DRAFT
+  REVIEW_PENDING
+  APPROVED
+  REJECTED
+}
+
+enum KnowledgeAccessScope {
+  PUBLIC
+  REGISTERED_USERS
+  RESTRICTED_ORGS
+}
+
+enum TrainingDeliveryMode {
+  IN_PERSON
+  HYBRID
+  ONLINE
+  PRACTICAL_WORKSHOP
+}
+
+enum TrainingOpportunityStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+}
+
+enum TrainingApplicationStatus {
+  APPLIED
+  ADMITTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum TrainingCompletionStatus {
+  ENROLLED
+  COMPLETED
+  INCOMPLETE
+}
+
+enum NotificationType {
+  APPLICATION_RECEIVED
+  APPLICATION_STATUS
+  OFFER_RECEIVED
+  ENGAGEMENT_UPDATE
+  TRAINING_UPDATE
+  TECHNICAL_SERVICE_UPDATE
+  VERIFICATION_UPDATE
+  ADMIN_NOTICE
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+enum MachineryKnowledgeStatus {
+  DRAFT
+  UNDER_REVIEW
+  VERIFIED
+  PUBLISHED
+  NEEDS_UPDATE
+  ARCHIVED
+}
+
+enum KnowledgeLearningLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum MachinerySectionType {
+  DESCRIPTION
+  WORKING_PRINCIPLES
+  OPERATION
+  MAINTENANCE
+  FAULTS_DIAGNOSTICS
+  SAFETY_LIMITATIONS
+  SKILLS_TRAINING
+}
+
+enum MachineryResourceType {
+  OFFICIAL_MANUAL
+  MANUFACTURER_DOC
+  DATASHEET
+  ENGINEERING_PUBLICATION
+  TRAINING_DOC
+  STANDARD_REGULATORY
+  TECHNICAL_DIAGRAM
+}
+
+enum ResourceSourceAuthority {
+  OFFICIAL_MANUFACTURER
+  CLASSIFICATION_SOCIETY
+  STANDARDS_BODY
+  ENGINEERING_PUBLICATION
+  EDUCATIONAL_INSTITUTION
+  THIRD_PARTY_EDUCATIONAL
+}
+
+enum KnowledgeReviewDecision {
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+}
+
+enum TechnicalAssistanceStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  AWAITING_INFORMATION
+  ASSIGNED
+  RESOLVED
+  CLOSED
+}
+
+// ============================================================================
+// Core Identity & Auth
+// ============================================================================
+
+model Role {
+  id          String   @id @default(cuid())
+  code        UserRole @unique
+  name        String
+  description String
+  users       User[]
+  createdAt   DateTime @default(now())
+}
+
+model User {
+  id              String     @id @default(cuid())
+  email           String     @unique
+  passwordHash    String
+  fullName        String
+  role            UserRole
+  roleId          String?
+  roleRef         Role?      @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  status          UserStatus @default(ACTIVE)
+  emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+  deletedAt       DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  profile                     UserProfile?
+  sessions                    UserSession[]
+  passwordResetTokens         PasswordResetToken[]
+  organisationMemberships     OrganisationMember[]
+  verificationSubmissions     VerificationRecord[]      @relation("VerificationSubmittedBy")
+  verificationReviews         VerificationRecord[]      @relation("VerificationReviewedBy")
+  createdOpportunities        Opportunity[]             @relation("OpportunityCreator")
+  applications                Application[]             @relation("CandidateApplications")
+  reviewedApplications        Application[]             @relation("ApplicationReviewer")
+  savedOpportunities          SavedOpportunity[]
+  addedShortlists             Shortlist[]
+  candidateEngagements        Engagement[]              @relation("CandidateEngagements")
+  submittedDeliverables       Deliverable[]             @relation("DeliverableSubmitter")
+  reviewedDeliverables        Deliverable[]             @relation("DeliverableReviewer")
+  reviewsGiven                Review[]                  @relation("ReviewsGiven")
+  reviewsReceived             Review[]                  @relation("ReviewsReceived")
+  disputesRaised              Dispute[]                 @relation("DisputesRaised")
+  disputesResolved            Dispute[]                 @relation("DisputesResolved")
+  serviceRequestsCreated      TechnicalServiceRequest[] @relation("ServiceRequestCreator")
+  serviceAssignmentsResponded TechnicalServiceAssignment[] @relation("ServiceAssignmentResponder")
+  serviceUpdatesAuthored      TechnicalServiceUpdate[]
+  serviceResolutionsApproved  TechnicalServiceResolution[]
+  knowledgeAuthored           KnowledgeRecord[]         @relation("KnowledgeAuthor")
+  knowledgeApproved           KnowledgeRecord[]         @relation("KnowledgeApprover")
+  trainingApplications        TrainingApplication[]
+  trainingRecords             TrainingRecord[]          @relation("TraineeRecords")
+  trainingRecordsIssued       TrainingRecord[]          @relation("TrainingRecorder")
+  notifications               Notification[]
+  sentMessages                Message[]                 @relation("MessageSender")
+  receivedMessages            Message[]                 @relation("MessageRecipient")
+  auditLogs                   AuditLog[]
+  reportsFiled                Report[]                  @relation("ReportsFiled")
+  reportsResolved             Report[]                  @relation("ReportsResolved")
+  adminActions                AdminAction[]
+  machineryAuthored           Machinery[]               @relation("MachineryAuthor")
+  machineryReviewed           Machinery[]               @relation("MachineryReviewer")
+  machineryResourcesSubmitted MachineryResource[]
+  machineryKnowledgeReviews   KnowledgeReview[]
+  machineryVersionsEdited     KnowledgeVersion[]
+  technicalLiaisonProfile     TechnicalLiaison?
+  technicalAssistanceCreated  TechnicalAssistanceRequest[] @relation("AssistanceRequester")
+
+  @@index([role, status])
+  @@index([createdAt])
+}
+
+model UserSession {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String    @unique
+  userAgent        String?
+  ipAddress        String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([userId, revokedAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model UserProfile {
+  id                     String             @id @default(cuid())
+  userId                 String             @unique
+  user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline               String
+  bio                    String
+  location               String
+  phone                  String?
+  yearsExperience        Int                @default(0)
+  cadetsLevel            String?
+  verificationStatus     VerificationStatus @default(UNVERIFIED)
+  seafarerNoticeAccepted Boolean            @default(true)
+  isPublic               Boolean            @default(true)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  skills            UserSkill[]
+  qualifications    Qualification[]
+  certificates      Certificate[]
+  experienceRecords ExperienceRecord[]
+  portfolioItems    PortfolioItem[]
+  availability      Availability?
+
+  @@index([location, isPublic])
+}
+
+model Organisation {
+  id                 String             @id @default(cuid())
+  name               String
+  slug               String             @unique
+  type               OrganisationType
+  registrationNumber String?
+  location           String
+  website            String?
+  description        String
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  isDemo             Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  members                  OrganisationMember[]
+  opportunities            Opportunity[]
+  engagements              Engagement[]
+  reviewsReceived          Review[]
+  serviceRequests          TechnicalServiceRequest[]
+  serviceAssignments       TechnicalServiceAssignment[]
+  knowledgeRecordsSourced  KnowledgeRecord[]
+  trainingProvider         TrainingProvider?
+  technicalLiaisons        TechnicalLiaison[]
+
+  @@index([type, verificationStatus])
+  @@index([location])
+}
+
+model OrganisationMember {
+  id             String                 @id @default(cuid())
+  organisationId String
+  organisation   Organisation           @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  memberRole     OrganisationMemberRole @default(MEMBER)
+  jobTitle       String?
+  invitedAt      DateTime               @default(now())
+  joinedAt       DateTime               @default(now())
+
+  @@unique([organisationId, userId])
+  @@index([userId])
+}
+
+model VerificationRecord {
+  id              String                 @id @default(cuid())
+  targetType      VerificationTargetType
+  targetId        String
+  submittedById   String
+  submittedBy     User                   @relation("VerificationSubmittedBy", fields: [submittedById], references: [id], onDelete: Cascade)
+  status          VerificationStatus     @default(PENDING)
+  evidenceSummary String
+  evidenceUrl     String?
+  reviewerId      String?
+  reviewer        User?                  @relation("VerificationReviewedBy", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewNotes     String?
+  reviewedAt      DateTime?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  @@index([targetType, targetId])
+  @@index([status, createdAt])
+}
+
+// ============================================================================
+// Skills & Career Evidence
+// ============================================================================
+
+model Skill {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  category    String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  userSkills        UserSkill[]
+  opportunitySkills OpportunitySkill[]
+  machinerySkills   MachinerySkill[]
+
+  @@index([category, isActive])
+}
+
+model UserSkill {
+  id          String           @id @default(cuid())
+  profileId   String
+  profile     UserProfile      @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  skillId     String
+  skill       Skill            @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  proficiency ProficiencyLevel @default(INTERMEDIATE)
+  yearsUsed   Int              @default(1)
+  createdAt   DateTime         @default(now())
+
+  @@unique([profileId, skillId])
+}
+
+model Qualification {
+  id                 String             @id @default(cuid())
+  profileId          String
+  profile            UserProfile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title              String
+  institution        String
+  level              String
+  obtainedYear       Int
+  evidenceUrl        String?
+  verificationStatus VerificationStatus @default(PENDING)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([profileId, verificationStatus])
+}
+
+model Certificate {
+  id                 String             @id @default(cuid())
+  profileId          String
+  profile            UserProfile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name               String
+  issuingBody        String
+  certificateNumber  String?
+  issuedAt           DateTime
+  expiresAt          DateTime?
+  evidenceUrl        String?
+  verificationStatus VerificationStatus @default(PENDING)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([profileId, verificationStatus])
+}
+
+model ExperienceRecord {
+  id                   String      @id @default(cuid())
+  profileId            String
+  profile              UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title                String
+  organisationName     String
+  vesselOrFacilityType String?
+  startDate            DateTime
+  endDate              DateTime?
+  isCurrent            Boolean     @default(false)
+  description          String
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  @@index([profileId])
+}
+
+model PortfolioItem {
+  id          String      @id @default(cuid())
+  profileId   String
+  profile     UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title       String
+  summary     String
+  projectUrl  String?
+  category    String
+  completedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([profileId])
+}
+
+model Availability {
+  id                String             @id @default(cuid())
+  profileId         String             @unique
+  profile           UserProfile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  status            AvailabilityStatus @default(AVAILABLE)
+  availableFrom     DateTime?
+  preferredWorkMode WorkMode           @default(ONSITE)
+  hoursPerWeek      Int?
+  notes             String?
+  updatedAt         DateTime           @updatedAt
+}
+
+// ============================================================================
+// Marketplace
+// ============================================================================
+
+model Opportunity {
+  id                        String            @id @default(cuid())
+  organisationId            String
+  organisation              Organisation      @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  createdById               String
+  createdBy                 User              @relation("OpportunityCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  title                     String
+  slug                      String            @unique
+  description               String
+  opportunityType           OpportunityType
+  location                  String
+  workMode                  WorkMode
+  duration                  String
+  schedule                  String
+  compensationType          CompensationType
+  compensationMin           Decimal?          @db.Decimal(12, 2)
+  compensationMax           Decimal?          @db.Decimal(12, 2)
+  currency                  String            @default("KES")
+  applicationDeadline       DateTime
+  qualificationRequirements String
+  deliverablesSummary       String
+  supervisionRequirements   String
+  safetyRequirements        String
+  status                    OpportunityStatus @default(DRAFT)
+  moderationStatus          ModerationStatus  @default(APPROVED)
+  moderationNotes           String?
+  publishedAt               DateTime?
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+
+  skills        OpportunitySkill[]
+  attachments   OpportunityAttachment[]
+  applications  Application[]
+  savedBy       SavedOpportunity[]
+  shortlists    Shortlist[]
+  engagements   Engagement[]
+
+  @@index([status, moderationStatus, opportunityType, workMode])
+  @@index([organisationId, status])
+  @@index([createdAt])
+}
+
+model OpportunitySkill {
+  id            String      @id @default(cuid())
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  skillId       String
+  skill         Skill       @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  isRequired    Boolean     @default(true)
+
+  @@unique([opportunityId, skillId])
+}
+
+model OpportunityAttachment {
+  id            String      @id @default(cuid())
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  fileName      String
+  fileUrl       String
+  mimeType      String
+  sizeBytes     Int
+  createdAt     DateTime    @default(now())
+}
+
+model Application {
+  id                 String            @id @default(cuid())
+  opportunityId      String
+  opportunity        Opportunity       @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  candidateId        String
+  candidate          User              @relation("CandidateApplications", fields: [candidateId], references: [id], onDelete: Cascade)
+  status             ApplicationStatus @default(SUBMITTED)
+  coverNote          String
+  relevantExperience String
+  availabilityNote   String
+  offerTerms         String?
+  offerAmount        Decimal?          @db.Decimal(12, 2)
+  offerCurrency      String?           @default("KES")
+  reviewedById       String?
+  reviewedBy         User?             @relation("ApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  decidedAt          DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  proposal   Proposal?
+  shortlist  Shortlist?
+  engagement Engagement?
+
+  @@index([opportunityId, candidateId, status])
+  @@index([candidateId, status])
+}
+
+model Proposal {
+  id                String      @id @default(cuid())
+  applicationId     String      @unique
+  application       Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  proposedBudget    Decimal?    @db.Decimal(12, 2)
+  currency          String      @default("KES")
+  estimatedDuration String?
+  approachSummary   String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+model SavedOpportunity {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+
+  @@unique([userId, opportunityId])
+}
+
+model Shortlist {
+  id            String      @id @default(cuid())
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  applicationId String      @unique
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  addedById     String
+  addedBy       User        @relation(fields: [addedById], references: [id], onDelete: Restrict)
+  notes         String?
+  createdAt     DateTime    @default(now())
+
+  @@unique([opportunityId, applicationId])
+}
+
+// ============================================================================
+// Work Engagement
+// ============================================================================
+
+model Engagement {
+  id               String           @id @default(cuid())
+  opportunityId    String
+  opportunity      Opportunity      @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  applicationId    String           @unique
+  application      Application      @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  organisationId   String
+  organisation     Organisation     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  candidateId      String
+  candidate        User             @relation("CandidateEngagements", fields: [candidateId], references: [id], onDelete: Restrict)
+  title            String
+  scope            String
+  agreedAmount     Decimal?         @db.Decimal(12, 2)
+  currency         String           @default("KES")
+  compensationType CompensationType
+  status           EngagementStatus @default(ACTIVE)
+  startedAt        DateTime         @default(now())
+  completedAt      DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  milestones     EngagementMilestone[]
+  deliverables   Deliverable[]
+  reviews        Review[]
+  disputes       Dispute[]
+  paymentRecords PaymentRecord[]
+
+  @@index([organisationId, status])
+  @@index([candidateId, status])
+}
+
+model EngagementMilestone {
+  id           String          @id @default(cuid())
+  engagementId String
+  engagement   Engagement      @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  title        String
+  description  String
+  dueDate      DateTime?
+  amount       Decimal?        @db.Decimal(12, 2)
+  orderIndex   Int             @default(1)
+  status       MilestoneStatus @default(PENDING)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  deliverables   Deliverable[]
+  paymentRecords PaymentRecord[]
+
+  @@index([engagementId, orderIndex])
+}
+
+model Deliverable {
+  id            String              @id @default(cuid())
+  engagementId  String
+  engagement    Engagement          @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  milestoneId   String?
+  milestone     EngagementMilestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  submittedById String
+  submittedBy   User                @relation("DeliverableSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  title         String
+  description   String
+  artifactUrl   String?
+  status        DeliverableStatus   @default(SUBMITTED)
+  reviewNotes   String?
+  reviewedById  String?
+  reviewedBy    User?               @relation("DeliverableReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([engagementId, status])
+}
+
+model Review {
+  id             String       @id @default(cuid())
+  engagementId   String
+  engagement     Engagement   @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  reviewerId     String
+  reviewer       User         @relation("ReviewsGiven", fields: [reviewerId], references: [id], onDelete: Cascade)
+  revieweeUserId String?
+  revieweeUser   User?        @relation("ReviewsReceived", fields: [revieweeUserId], references: [id], onDelete: SetNull)
+  revieweeOrgId  String?
+  revieweeOrg    Organisation? @relation(fields: [revieweeOrgId], references: [id], onDelete: SetNull)
+  rating         Int
+  comment        String
+  createdAt      DateTime     @default(now())
+
+  @@unique([engagementId, reviewerId])
+}
+
+model Dispute {
+  id              String        @id @default(cuid())
+  engagementId    String
+  engagement      Engagement    @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  raisedById      String
+  raisedBy        User          @relation("DisputesRaised", fields: [raisedById], references: [id], onDelete: Restrict)
+  reason          String
+  details         String
+  status          DisputeStatus @default(OPEN)
+  resolutionNotes String?
+  resolvedById    String?
+  resolvedBy      User?         @relation("DisputesResolved", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model PaymentRecord {
+  id            String               @id @default(cuid())
+  engagementId  String
+  engagement    Engagement           @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  milestoneId   String?
+  milestone     EngagementMilestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  amount        Decimal              @db.Decimal(12, 2)
+  currency      String               @default("KES")
+  status        PaymentStatus        @default(PLANNED)
+  referenceCode String?
+  recordedAt    DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([engagementId, status])
+}
+
+// ============================================================================
+// Technical Liaison & Skills Continuity
+// ============================================================================
+
+model TechnicalServiceCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  requests         TechnicalServiceRequest[]
+  knowledgeRecords KnowledgeRecord[]
+}
+
+model TechnicalServiceRequest {
+  id                String                   @id @default(cuid())
+  organisationId    String
+  organisation      Organisation             @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  createdById       String
+  createdBy         User                     @relation("ServiceRequestCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  categoryId        String
+  category          TechnicalServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  title             String
+  description       String
+  restrictedDetails String?
+  equipmentType     String
+  urgency           ServiceUrgency
+  location          String
+  requiredExpertise String
+  sensitivityLevel  SensitivityLevel         @default(RESTRICTED_ORG)
+  status            ServiceRequestStatus     @default(OPEN)
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  assignments TechnicalServiceAssignment[]
+  updates     TechnicalServiceUpdate[]
+  resolution  TechnicalServiceResolution?
+
+  @@index([status, urgency, categoryId])
+  @@index([organisationId])
+}
+
+model TechnicalServiceAssignment {
+  id                String                  @id @default(cuid())
+  requestId         String
+  request           TechnicalServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  providerOrgId     String
+  providerOrg       Organisation            @relation(fields: [providerOrgId], references: [id], onDelete: Cascade)
+  responderId       String
+  responder         User                    @relation("ServiceAssignmentResponder", fields: [responderId], references: [id], onDelete: Restrict)
+  proposalSummary   String
+  estimatedTimeline String
+  status            ServiceAssignmentStatus @default(PROPOSED)
+  assignedAt        DateTime?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  updates TechnicalServiceUpdate[]
+
+  @@unique([requestId, providerOrgId])
+  @@index([providerOrgId, status])
+}
+
+model TechnicalServiceUpdate {
+  id               String                      @id @default(cuid())
+  requestId        String
+  request          TechnicalServiceRequest     @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  assignmentId     String?
+  assignment       TechnicalServiceAssignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+  authorId         String
+  author           User                        @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  summary          String
+  isApprovedUpdate Boolean                     @default(false)
+  createdAt        DateTime                    @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+model TechnicalServiceResolution {
+  id                     String                  @id @default(cuid())
+  requestId              String                  @unique
+  request                TechnicalServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  approvedById           String
+  approvedBy             User                    @relation(fields: [approvedById], references: [id], onDelete: Restrict)
+  outcomeSummary         String
+  safetySignoffConfirmed Boolean                 @default(true)
+  resolvedAt             DateTime                @default(now())
+
+  knowledgeRecord KnowledgeRecord?
+}
+
+model KnowledgeRecord {
+  id                        String                      @id @default(cuid())
+  categoryId                String
+  category                  TechnicalServiceCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  resolutionId              String?                     @unique
+  resolution                TechnicalServiceResolution? @relation(fields: [resolutionId], references: [id], onDelete: SetNull)
+  sourceOrgId               String
+  sourceOrg                 Organisation                @relation(fields: [sourceOrgId], references: [id], onDelete: Restrict)
+  authorId                  String
+  author                    User                        @relation("KnowledgeAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  title                     String
+  problemSummary            String
+  approvedResolutionSummary String
+  reviewStatus              KnowledgeReviewStatus       @default(REVIEW_PENDING)
+  accessScope               KnowledgeAccessScope        @default(REGISTERED_USERS)
+  approvedById              String?
+  approvedBy                User?                       @relation("KnowledgeApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt                DateTime?
+  createdAt                 DateTime                    @default(now())
+  updatedAt                 DateTime                    @updatedAt
+
+  @@index([categoryId, reviewStatus, accessScope])
+}
+
+// ============================================================================
+// Training
+// ============================================================================
+
+model TrainingProvider {
+  id                 String       @id @default(cuid())
+  organisationId     String       @unique
+  organisation       Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  accreditationNotes String
+  specialties        String
+  isVerified         Boolean      @default(false)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  opportunities TrainingOpportunity[]
+}
+
+model TrainingOpportunity {
+  id           String                    @id @default(cuid())
+  providerId   String
+  provider     TrainingProvider          @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  title        String
+  slug         String                    @unique
+  description  String
+  requirements String
+  location     String
+  deliveryMode TrainingDeliveryMode
+  startDate    DateTime
+  endDate      DateTime
+  capacity     Int
+  feeAmount    Decimal                   @db.Decimal(12, 2)
+  currency     String                    @default("KES")
+  status       TrainingOpportunityStatus @default(PUBLISHED)
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+
+  applications   TrainingApplication[]
+  records        TrainingRecord[]
+  machineryLinks MachineryTrainingLink[]
+
+  @@index([status, deliveryMode, startDate])
+}
+
+model TrainingApplication {
+  id                    String                    @id @default(cuid())
+  trainingOpportunityId String
+  trainingOpportunity   TrainingOpportunity       @relation(fields: [trainingOpportunityId], references: [id], onDelete: Cascade)
+  applicantId           String
+  applicant             User                      @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+  motivation            String
+  status                TrainingApplicationStatus @default(APPLIED)
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+
+  @@unique([trainingOpportunityId, applicantId])
+}
+
+model TrainingRecord {
+  id                    String                   @id @default(cuid())
+  trainingOpportunityId String
+  trainingOpportunity   TrainingOpportunity      @relation(fields: [trainingOpportunityId], references: [id], onDelete: Cascade)
+  traineeId             String
+  trainee               User                     @relation("TraineeRecords", fields: [traineeId], references: [id], onDelete: Cascade)
+  recordedById          String
+  recordedBy            User                     @relation("TrainingRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  completionStatus      TrainingCompletionStatus @default(ENROLLED)
+  completedAt           DateTime?
+  certificateRef        String?
+  notes                 String?
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+
+  @@unique([trainingOpportunityId, traineeId])
+}
+
+// ============================================================================
+// Platform Operations
+// ============================================================================
+
+model Notification {
+  id           String           @id @default(cuid())
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         NotificationType
+  title        String
+  body         String
+  linkUrl      String?
+  isRead       Boolean          @default(false)
+  readAt       DateTime?
+  metadataJson Json?
+  createdAt    DateTime         @default(now())
+
+  @@index([userId, isRead, createdAt])
+}
+
+model Message {
+  id          String    @id @default(cuid())
+  senderId    String
+  sender      User      @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String
+  recipient   User      @relation("MessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  contextType String
+  contextId   String
+  body        String
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([contextType, contextId, createdAt])
+  @@index([recipientId, readAt])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  actor        User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action       String
+  entityType   String
+  entityId     String
+  metadataJson Json?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model Report {
+  id              String       @id @default(cuid())
+  reporterId      String
+  reporter        User         @relation("ReportsFiled", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetType      String
+  targetId        String
+  reason          String
+  details         String
+  status          ReportStatus @default(OPEN)
+  resolvedById    String?
+  resolvedBy      User?        @relation("ReportsResolved", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolutionNotes String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model AdminAction {
+  id           String   @id @default(cuid())
+  adminId      String
+  admin        User     @relation(fields: [adminId], references: [id], onDelete: Restrict)
+  actionType   String
+  targetType   String
+  targetId     String
+  reason       String
+  metadataJson Json?
+  createdAt    DateTime @default(now())
+
+  @@index([adminId, createdAt])
+  @@index([targetType, targetId])
+}
+
+// ============================================================================
+// Maritime & Industrial Machinery Knowledge Hub
+// ============================================================================
+
+model MachineryCategory {
+  id           String      @id @default(cuid())
+  code         String      @unique
+  name         String      @unique
+  slug         String      @unique
+  description  String
+  displayOrder Int         @default(0)
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  machinery Machinery[]
+
+  @@index([isActive, displayOrder])
+}
+
+model MachineryManufacturer {
+  id                String            @id @default(cuid())
+  name              String            @unique
+  slug              String            @unique
+  country           String?
+  website           String?
+  verificationNotes String?
+  isVerified        Boolean           @default(false)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  models         MachineryModel[]
+  machineryItems Machinery[]
+  resources      MachineryResource[]
+}
+
+model MachineryModel {
+  id             String                @id @default(cuid())
+  manufacturerId String
+  manufacturer   MachineryManufacturer @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  machineryId    String?
+  machinery      Machinery?            @relation(fields: [machineryId], references: [id], onDelete: SetNull)
+  modelName      String
+  modelFamily    String?
+  classification String?
+  isVerified     Boolean               @default(false)
+  sourceNotes    String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([manufacturerId, modelName])
+  @@index([machineryId])
+}
+
+model Machinery {
+  id                 String                   @id @default(cuid())
+  categoryId         String
+  category           MachineryCategory        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subcategory        String
+  name               String
+  slug               String                   @unique
+  classification     String
+  manufacturerId     String?
+  manufacturer       MachineryManufacturer?   @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
+  modelSummary       String?
+  typicalEnvironment String
+  summary            String
+  diagramUrl         String?
+  missingFieldsNotes String?
+  status             MachineryKnowledgeStatus @default(DRAFT)
+  isSyntheticDemo    Boolean                  @default(false)
+  authorId           String
+  author             User                     @relation("MachineryAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  reviewerId         String?
+  reviewer           User?                    @relation("MachineryReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewedAt         DateTime?
+  publishedAt        DateTime?
+  verificationNotes  String?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+
+  applications       MachineryApplication[]
+  components         MachineryComponent[]
+  sections           MachineryKnowledgeSection[]
+  resources          MachineryResource[]
+  skills             MachinerySkill[]
+  trainingLinks      MachineryTrainingLink[]
+  models             MachineryModel[]
+  reviews            KnowledgeReview[]
+  versions           KnowledgeVersion[]
+  assistanceRequests TechnicalAssistanceRequest[]
+
+  @@index([categoryId, status])
+  @@index([status, publishedAt])
+  @@index([name])
+}
+
+model MachineryApplication {
+  id               String    @id @default(cuid())
+  machineryId      String
+  machinery        Machinery @relation(fields: [machineryId], references: [id], onDelete: Cascade)
+  industrySector   String
+  applicationTitle String
+  description      String
+  createdAt        DateTime  @default(now())
+
+  @@index([machineryId])
+}
+
+model MachineryComponent {
+  id             String    @id @default(cuid())
+  machineryId    String
+  machinery      Machinery @relation(fields: [machineryId], references: [id], onDelete: Cascade)
+  name           String
+  subsystem      String
+  purpose        String
+  technicalNotes String?
+  diagramLabel   String?
+  orderIndex     Int       @default(1)
+  createdAt      DateTime  @default(now())
+
+  @@index([machineryId, orderIndex])
+  @@index([name])
+}
+
+model MachineryKnowledgeSection {
+  id                   String                 @id @default(cuid())
+  machineryId          String
+  machinery            Machinery              @relation(fields: [machineryId], references: [id], onDelete: Cascade)
+  sectionType          MachinerySectionType
+  learningLevel        KnowledgeLearningLevel
+  title                String
+  content              String
+  engineeringNotes     String?
+  isGeneralEducational Boolean                @default(true)
+  orderIndex           Int                    @default(1)
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  resources MachineryResource[]
+
+  @@unique([machineryId, sectionType, learningLevel])
+  @@index([machineryId, learningLevel])
+}
+
+model MachineryResource {
+  id                     String                   @id @default(cuid())
+  machineryId            String?
+  machinery              Machinery?               @relation(fields: [machineryId], references: [id], onDelete: Cascade)
+  sectionId              String?
+  section                MachineryKnowledgeSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  manufacturerId         String?
+  manufacturer           MachineryManufacturer?   @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
+  title                  String
+  publisher              String
+  publicationDate        String?
+  resourceType           MachineryResourceType
+  sourceAuthority        ResourceSourceAuthority
+  sourceUrl              String
+  accessStatus           String                   @default("PUBLIC")
+  verificationStatus     VerificationStatus       @default(PENDING)
+  status                 MachineryKnowledgeStatus @default(DRAFT)
+  isOfficialManufacturer Boolean                  @default(false)
+  submittedById          String?
+  submittedBy            User?                    @relation(fields: [submittedById], references: [id], onDelete: SetNull)
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+
+  @@index([machineryId, status])
+  @@index([resourceType, verificationStatus])
+}
+
+model MachinerySkill {
+  id             String    @id @default(cuid())
+  machineryId    String
+  machinery      Machinery @relation(fields: [machineryId], references: [id], onDelete: Cascade)
+  skillId        String
+  skill          Skill     @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  relevanceNotes String?
+
+  @@unique([machineryId, skillId])
+}
+
+model MachineryTrainingLink {
+  id                    String              @id @default(cuid())
+  machineryId           String
+  machinery             Machinery           @relation(fields: [machineryId], references: [id], onDelete: Cascade)
+  trainingOpportunityId String
+  trainingOpportunity   TrainingOpportunity @relation(fields: [trainingOpportunityId], references: [id], onDelete: Cascade)
+  notes                 String?
+
+  @@unique([machineryId, trainingOpportunityId])
+}
+
+model KnowledgeReview {
+  id          String                  @id @default(cuid())
+  machineryId String
+  machinery   Machinery               @relation(fields: [machineryId], references: [id], onDelete: Cascade)
+  reviewerId  String
+  reviewer    User                    @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+  decision    KnowledgeReviewDecision
+  notes       String
+  createdAt   DateTime                @default(now())
+
+  @@index([machineryId, createdAt])
+}
+
+model KnowledgeVersion {
+  id            String    @id @default(cuid())
+  machineryId   String
+  machinery     Machinery @relation(fields: [machineryId], references: [id], onDelete: Cascade)
+  versionNumber Int
+  editedById    String
+  editedBy      User      @relation(fields: [editedById], references: [id], onDelete: Restrict)
+  changeSummary String
+  snapshotJson  Json
+  createdAt     DateTime  @default(now())
+
+  @@unique([machineryId, versionNumber])
+}
+
+model TechnicalLiaison {
+  id                 String       @id @default(cuid())
+  userId             String       @unique
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organisationId     String?
+  organisation       Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+  specialties        String
+  credentialsSummary String?
+  isVerified         Boolean      @default(false)
+  isActive           Boolean      @default(true)
+  createdAt          DateTime     @default(now())
+
+  assignedRequests TechnicalAssistanceRequest[]
+}
+
+model TechnicalAssistanceRequest {
+  id                String                    @id @default(cuid())
+  machineryId       String?
+  machinery         Machinery?                @relation(fields: [machineryId], references: [id], onDelete: SetNull)
+  requesterId       String
+  requester         User                      @relation("AssistanceRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  liaisonId         String?
+  liaison           TechnicalLiaison?         @relation(fields: [liaisonId], references: [id], onDelete: SetNull)
+  machineryName     String
+  manufacturerName  String?
+  modelName         String?
+  technicalCategory String
+  issueTitle        String
+  description       String
+  attachmentUrl     String?
+  preferredContact  String
+  status            TechnicalAssistanceStatus @default(SUBMITTED)
+  resolutionNotes   String?
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([requesterId])
+}
+

@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: marinex-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-marinex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-marinex_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-marinex_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - marinex_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-marinex} -d ${POSTGRES_DB:-marinex_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  marinex_pgdata:
+

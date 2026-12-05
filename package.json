@@ -1,0 +1,36 @@
+{
+  "name": "marinex-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Maritime Talent & Technical Services Hub",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @marinex/api --filter @marinex/web dev",
+    "dev:api": "pnpm --filter @marinex/api dev",
+    "dev:web": "pnpm --filter @marinex/web dev",
+    "build": "pnpm --filter @marinex/shared build && pnpm --filter @marinex/database build && pnpm --filter @marinex/api build && pnpm --filter @marinex/web build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css,md}\" \"packages/**/*.{ts,tsx,prisma,md}\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,css,md}\" \"packages/**/*.{ts,tsx,prisma,md}\" \"tests/**/*.ts\"",
+    "test": "pnpm --filter @marinex/shared test && pnpm --filter @marinex/api test",
+    "test:integration": "pnpm --filter @marinex/api test:integration",
+    "test:e2e": "playwright test",
+    "db:generate": "pnpm --filter @marinex/database generate",
+    "db:migrate": "pnpm --filter @marinex/database migrate:dev",
+    "db:migrate:deploy": "pnpm --filter @marinex/database migrate:deploy",
+    "db:seed": "pnpm --filter @marinex/database seed",
+    "db:reset": "pnpm --filter @marinex/database reset"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@types/node": "^22.10.2",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}
+
