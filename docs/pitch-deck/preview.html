@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marinex — TUM BlueHack Pitch Deck (Final Draft)</title>
+  <title>Marinex — TUM BlueHack Pitch Deck (Full Hero Backgrounds)</title>
   <style>
     :root {
       --navy: #07192e;
@@ -11,7 +11,6 @@
       --ocean: #0284c7;
       --sky: #38bdf8;
       --teal: #0d9488;
-      --slate: #f8fafc;
       --soft: #f1f5f9;
       --border: #cbd5e1;
       --text: #0f172a;
@@ -42,38 +41,41 @@
     .slide {
       width: 1200px;
       height: 675px;
-      background: #fff;
       position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       border-radius: 10px;
       box-shadow: 0 22px 54px rgba(0,0,0,0.45);
+      background-size: cover;
+      background-position: center;
     }
+    .bg-dark-cranes { background-image: url('assets/hero-dark-cranes.png'); color: #fff; }
+    .bg-dark-vessel { background-image: url('assets/hero-dark-vessel.png'); color: #fff; }
+    .bg-light-cranes { background-image: url('assets/hero-light-cranes.png'); }
+    .bg-light-vessel { background-image: url('assets/hero-light-vessel.png'); }
+    .bg-ocean { background-image: url('assets/hero-ocean-blue.png'); color: #fff; }
     .brand-mark {
       position: absolute;
-      top: 32px;
+      top: 30px;
       left: 52px;
       font-size: 15px;
       font-weight: 800;
-      color: var(--ocean);
+      color: var(--navy);
     }
-    .slide.blue-block .brand-mark { color: #fff; }
+    .dark-text .brand-mark { color: var(--sky); }
+    .bg-ocean .brand-mark { color: #fff; }
     .slide-heading {
       text-align: center;
       font-size: 42px;
       font-weight: 800;
-      color: var(--ocean);
-      margin-top: 44px;
+      color: var(--navy);
+      margin-top: 40px;
     }
-    .slide.blue-block {
-      background: var(--ocean);
-      color: #fff;
-    }
-    .slide.blue-block .slide-heading { color: #fff; }
+    .dark-text .slide-heading, .bg-ocean .slide-heading { color: #fff; }
     .footer {
       position: absolute;
-      bottom: 20px;
+      bottom: 18px;
       left: 52px;
       right: 52px;
       display: flex;
@@ -81,209 +83,116 @@
       font-size: 11px;
       color: var(--muted);
     }
-    .slide.blue-block .footer { color: #e0f2fe; }
-    .split-1 {
-      display: grid;
-      grid-template-columns: 52% 48%;
-      height: 100%;
-    }
-    .split-1-left {
-      padding: 120px 68px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+    .dark-text .footer, .bg-ocean .footer { color: #e2e8f0; }
+
+    /* Slide 1 */
+    .hero-1 { padding: 115px 76px; justify-content: center; height: 100%; display: flex; flex-direction: column; }
     .logo-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: var(--navy);
-      color: var(--sky);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      font-weight: 800;
-      margin-bottom: 24px;
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--navy-mid); border: 2px solid var(--sky); color: var(--sky);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; margin-bottom: 24px;
     }
-    .split-1-left h1 { font-size: 62px; color: var(--navy); font-weight: 800; letter-spacing: -0.02em; }
-    .split-1-left .lead { font-size: 23px; color: var(--muted); margin-top: 14px; line-height: 1.35; }
+    .hero-1 h1 { font-size: 66px; font-weight: 800; letter-spacing: -0.02em; }
+    .hero-1 .lead { font-size: 26px; font-weight: 700; color: var(--sky); margin-top: 14px; line-height: 1.35; }
     .track-pill {
-      margin-top: 32px;
-      background: var(--soft);
-      border: 1px solid var(--border);
-      color: var(--ocean);
-      font-size: 12px;
+      margin-top: 34px;
+      background: rgba(15, 41, 74, 0.9);
+      border: 1.5px solid var(--teal);
+      color: #ccfbf1;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 8px;
       width: fit-content;
     }
-    .split-1-right {
-      background: url('assets/hero-split-right.png') center/cover no-repeat;
-      position: relative;
-    }
-    .split-1-right .num {
-      position: absolute;
-      bottom: 20px;
-      right: 40px;
-      color: #fff;
-      font-weight: 700;
-      font-size: 12px;
-    }
-    .prob-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 44px;
-      padding: 66px 84px 0;
-    }
+
+    /* Slide 2 */
+    .prob-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; padding: 56px 84px 0; }
     .prob-square {
-      width: 220px;
-      height: 185px;
-      background: #fff;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.14);
+      width: 220px; height: 180px; background: rgba(255,255,255,0.96); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
     }
     .prob-badge {
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      background: var(--soft);
-      border: 2.5px solid var(--ocean);
-      color: var(--navy);
-      font-size: 24px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 82px; height: 82px; border-radius: 50%; background: var(--soft);
+      border: 2.5px solid var(--ocean); color: var(--navy);
+      font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center;
     }
-    .prob-rule { height: 5px; background: var(--navy-mid); margin: 16px 0; border-radius: 3px; }
+    .prob-rule { height: 5px; background: var(--navy); margin: 16px 0; border-radius: 3px; }
     .prob-item h3 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
     .prob-item p { font-size: 15px; color: #e0f2fe; line-height: 1.45; }
-    .sol-lead {
-      text-align: center;
-      font-size: 22px;
-      color: var(--text);
-      max-width: 780px;
-      margin: 26px auto 0;
-      line-height: 1.35;
-    }
-    .sol-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 32px;
-      padding: 36px 95px 0;
-    }
+
+    /* Slide 3 */
+    .sol-lead { text-align: center; font-size: 22px; font-weight: 700; color: var(--text); max-width: 780px; margin: 24px auto 0; line-height: 1.35; }
+    .sol-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding: 34px 95px 0; }
     .sol-card {
-      background: #fff;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 30px 24px;
-      text-align: center;
-      box-shadow: 0 10px 28px rgba(7,25,46,0.06);
-      border-top: 10px solid var(--ocean);
+      background: rgba(255,255,255,0.96); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 30px 24px; text-align: center;
+      box-shadow: 0 12px 30px rgba(7,25,46,0.10); border-top: 10px solid var(--ocean);
     }
     .sol-card.teal { border-top-color: var(--teal); }
     .sol-card.navy { border-top-color: var(--navy); }
     .sol-num {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      background: var(--soft);
-      margin: 0 auto 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--ocean);
-      border: 2px solid var(--ocean);
+      width: 66px; height: 66px; border-radius: 50%; background: var(--soft);
+      margin: 0 auto 18px; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: var(--ocean); border: 2px solid var(--ocean);
     }
     .sol-card.teal .sol-num { color: var(--teal); border-color: var(--teal); }
     .sol-card.navy .sol-num { color: var(--navy); border-color: var(--navy); }
     .sol-card h3 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-bottom: 14px; }
     .sol-card p { font-size: 14.5px; color: var(--muted); line-height: 1.45; }
-    .product-wrap {
-      margin: 22px auto 0;
-      width: 840px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      background: #fff;
-      box-shadow: 0 12px 32px rgba(7,25,46,0.08);
-    }
+
+    /* Slide 4 */
+    .product-wrap { margin: 20px auto 0; width: 840px; border: 1.5px solid var(--border); border-radius: 10px; padding: 8px; background: #fff; box-shadow: 0 16px 38px rgba(7,25,46,0.14); }
     .product-wrap img { width: 100%; display: block; border-radius: 6px; }
     .float-badge {
-      position: absolute;
-      left: 84px;
-      bottom: 72px;
-      background: #fff;
-      border: 2px solid var(--navy);
-      border-radius: 12px;
-      padding: 16px 20px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      box-shadow: 0 16px 36px rgba(7,25,46,0.18);
+      position: absolute; left: 84px; bottom: 68px; background: #fff;
+      border: 2px solid var(--navy); border-radius: 12px; padding: 16px 20px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 16px 36px rgba(7,25,46,0.22);
     }
-    .float-icon {
-      width: 60px; height: 56px;
-      background: var(--soft);
-      border: 1.5px solid var(--teal);
-      border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; color: var(--teal); font-size: 18px;
-    }
-    .float-arrow {
-      width: 56px; height: 48px;
-      background: var(--ocean);
-      color: #fff;
-      border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 24px; font-weight: 800;
-    }
-    .rev-canvas { position: relative; height: 520px; margin-top: 10px; }
-    .rev-left { position: absolute; left: 72px; top: 90px; width: 320px; }
-    .rev-left h2 { font-size: 42px; color: var(--ocean); font-weight: 800; line-height: 1.15; }
-    .rev-left p { font-size: 16px; color: var(--text); margin-top: 18px; line-height: 1.5; }
-    .step-card {
-      position: absolute;
-      width: 225px;
-      height: 145px;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 14px 30px rgba(7,25,46,0.1);
-    }
-    .step-label { position: absolute; width: 220px; font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; }
-    .val-head { width: 800px; margin: 20px auto 0; font-size: 16px; font-weight: 800; color: var(--navy); border-bottom: 3px solid var(--ocean); padding-bottom: 8px; }
-    .val-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; width: 800px; margin: 36px auto 0; text-align: center; }
-    .val-circle {
-      width: 235px; height: 235px; border-radius: 50%; margin: 14px auto;
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; font-size: 24px; font-weight: 800; line-height: 1.3;
-    }
-    .eco-grid { display: grid; grid-template-columns: 58% 42%; gap: 36px; padding: 34px 86px 0; align-items: start; }
-    .eco-item { display: flex; gap: 20px; align-items: center; margin-top: 28px; }
-    .eco-badge { width: 64px; height: 64px; border-radius: 10px; background: var(--soft); border: 2px solid var(--navy); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--navy); font-size: 18px; flex-shrink: 0; }
-    .eco-tall { height: 470px; border-radius: 10px; background: url('assets/hero-tall-panel.png') center/cover no-repeat; }
-    .matrix { position: relative; width: 860px; height: 420px; margin: 44px auto 0; }
-    .axis-v { position: absolute; left: 50%; top: 10px; bottom: 10px; width: 3px; background: var(--ocean); }
-    .axis-h { position: absolute; top: 50%; left: 10px; right: 10px; height: 3px; background: var(--ocean); }
-    .q-pill { position: absolute; padding: 14px 20px; border-radius: 8px; background: var(--soft); border: 1px solid var(--border); font-weight: 700; font-size: 14px; }
-    .q-win { position: absolute; right: 70px; top: 56px; padding: 20px 44px; border-radius: 12px; background: var(--navy); border: 3px solid var(--ocean); color: #fff; text-align: center; }
+    .float-icon { width: 60px; height: 56px; background: var(--soft); border: 1.5px solid var(--teal); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--teal); font-size: 18px; }
+    .float-arrow { width: 56px; height: 48px; background: var(--ocean); color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; }
+
+    /* Slide 5 */
+    .rev-canvas { position: relative; height: 560px; margin-top: 10px; }
+    .rev-left-box { position: absolute; left: 62px; top: 96px; width: 325px; background: rgba(255,255,255,0.95); border: 1.5px solid var(--border); border-radius: 12px; padding: 24px; box-shadow: 0 12px 28px rgba(7,25,46,0.08); }
+    .rev-left-box h2 { font-size: 38px; color: var(--ocean); font-weight: 800; line-height: 1.15; }
+    .rev-left-box p { font-size: 15px; color: var(--text); margin-top: 14px; line-height: 1.45; }
+    .step-card { position: absolute; width: 225px; height: 145px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 14px 30px rgba(7,25,46,0.14); }
+    .step-label { position: absolute; width: 215px; font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.38; background: rgba(255,255,255,0.94); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+
+    /* Slide 6 */
+    .val-head { width: 800px; margin: 18px auto 0; font-size: 16px; font-weight: 800; color: var(--navy); border-bottom: 3px solid var(--ocean); padding-bottom: 8px; }
+    .val-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; width: 800px; margin: 32px auto 0; text-align: center; }
+    .val-circle { width: 230px; height: 230px; border-radius: 50%; margin: 12px auto; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 24px; font-weight: 800; line-height: 1.3; box-shadow: 0 14px 32px rgba(7,25,46,0.18); }
+    .val-cap { background: rgba(255,255,255,0.94); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: var(--text); }
+
+    /* Slide 7 */
+    .eco-wrap { padding: 76px 76px 0; max-width: 720px; }
+    .eco-card { background: rgba(15, 41, 74, 0.90); border: 1.5px solid var(--ocean); border-radius: 12px; padding: 18px 22px; margin-top: 18px; display: flex; gap: 18px; align-items: center; }
+    .eco-num { width: 54px; height: 54px; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* Slide 8 */
+    .matrix-box { width: 1060px; height: 490px; margin: 22px auto 0; background: rgba(255,255,255,0.94); border: 1.5px solid var(--border); border-radius: 12px; position: relative; padding: 18px; box-shadow: 0 14px 32px rgba(7,25,46,0.10); }
+    .matrix { position: relative; width: 820px; height: 390px; margin: 12px auto 0; }
+    .axis-v { position: absolute; left: 50%; top: 8px; bottom: 8px; width: 3px; background: var(--ocean); }
+    .axis-h { position: absolute; top: 50%; left: 8px; right: 8px; height: 3px; background: var(--ocean); }
+    .q-pill { position: absolute; padding: 13px 18px; border-radius: 8px; background: var(--soft); border: 1px solid var(--border); font-weight: 700; font-size: 14px; }
+    .q-win { position: absolute; right: 56px; top: 44px; padding: 18px 42px; border-radius: 12px; background: var(--navy); border: 3px solid var(--ocean); color: #fff; text-align: center; }
+
+    /* Slide 9 */
     .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; padding: 40px 92px 0; }
-    .team-card { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 28px 22px; text-align: center; box-shadow: 0 12px 30px rgba(7,25,46,0.07); }
+    .team-card { background: rgba(255,255,255,0.96); border: 1.5px solid var(--border); border-radius: 12px; padding: 28px 22px; text-align: center; box-shadow: 0 14px 34px rgba(7,25,46,0.10); }
     .avatar { width: 112px; height: 112px; border-radius: 50%; background: var(--soft); margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; }
-    .ask-wrap { display: flex; justify-content: center; align-items: center; margin-top: 38px; padding: 0 90px; }
-    .ask-card { width: 310px; height: 320px; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; overflow: hidden; text-align: center; }
-    .ask-card.center { width: 360px; height: 390px; border: 2px solid var(--navy); margin: 0 -12px; z-index: 2; box-shadow: 0 20px 48px rgba(7,25,46,0.18); }
+
+    /* Slide 10 */
+    .ask-wrap { display: flex; justify-content: center; align-items: center; margin-top: 34px; padding: 0 90px; }
+    .ask-card { width: 310px; height: 320px; border: 1.5px solid var(--border); border-radius: 12px; background: rgba(255,255,255,0.97); overflow: hidden; text-align: center; box-shadow: 0 14px 32px rgba(0,0,0,0.28); }
+    .ask-card.center { width: 360px; height: 390px; border: 2px solid var(--sky); margin: 0 -12px; z-index: 2; box-shadow: 0 22px 52px rgba(0,0,0,0.42); }
     .ask-head { padding: 18px; color: #fff; font-size: 20px; font-weight: 800; }
+
     @page { size: 1200px 675px; margin: 0; }
     @media print {
       body { background: none; padding: 0; gap: 0; display: block; }
@@ -294,23 +203,21 @@
   </style>
 </head>
 <body>
-  <div class="toolbar"><strong>Marinex</strong> — Final TUM BlueHack Deck (10 Slides) · Files: <code>Marinex_Pitch_Deck.pdf</code> &amp; <code>.pptx</code></div>
+  <div class="toolbar"><strong>Marinex</strong> — Full-Hero Final Draft (10 Slides) · Files: <code>Marinex_Pitch_Deck.pdf</code> &amp; <code>.pptx</code></div>
 
   <!-- 1 -->
-  <section class="slide" id="slide-1">
-    <div class="split-1">
-      <div class="split-1-left">
-        <div class="logo-circle">M</div>
-        <h1>Marinex</h1>
-        <p class="lead">Bridging Cadet &amp; Seafarer Skills, Placements &amp; Welfare.</p>
-        <div class="track-pill">TUM BlueHack · Track 3: Maritime &amp; Ports</div>
-      </div>
-      <div class="split-1-right"><span class="num">1</span></div>
+  <section class="slide bg-dark-cranes dark-text" id="slide-1">
+    <div class="hero-1">
+      <div class="logo-circle">M</div>
+      <h1>Marinex</h1>
+      <p class="lead">Bridging Cadet &amp; Seafarer Skills,<br />Placements &amp; Welfare.</p>
+      <div class="track-pill">TUM BlueHack · Track 3: Maritime Transport &amp; Ports</div>
     </div>
+    <div class="footer"><span></span><span>1</span></div>
   </section>
 
   <!-- 2 -->
-  <section class="slide blue-block" id="slide-2">
+  <section class="slide bg-ocean" id="slide-2">
     <span class="brand-mark">Marinex</span>
     <h2 class="slide-heading">Problem</h2>
     <div class="prob-grid">
@@ -337,7 +244,7 @@
   </section>
 
   <!-- 3 -->
-  <section class="slide" id="slide-3">
+  <section class="slide bg-light-vessel" id="slide-3">
     <span class="brand-mark">Marinex</span>
     <h2 class="slide-heading">Solution</h2>
     <p class="sol-lead">A specialised maritime platform where cadets, seafarers &amp; employers connect to:</p>
@@ -362,7 +269,7 @@
   </section>
 
   <!-- 4 -->
-  <section class="slide" id="slide-4">
+  <section class="slide bg-light-cranes" id="slide-4">
     <span class="brand-mark">Marinex</span>
     <h2 class="slide-heading">How It Works</h2>
     <div class="product-wrap"><img src="assets/clean-talent.png" alt="Live Marinex UI" /></div>
@@ -378,104 +285,103 @@
   </section>
 
   <!-- 5 -->
-  <section class="slide" id="slide-5">
+  <section class="slide bg-light-vessel" id="slide-5">
     <span class="brand-mark">Marinex</span>
     <div class="rev-canvas">
-      <div class="rev-left">
+      <div class="rev-left-box">
         <h2>Revenue<br />Model</h2>
-        <p><strong>0%</strong> on cadetships &amp; stipends.<br />Basic is free to build trust; employers upgrade as they scale.</p>
+        <p><strong>0%</strong> on cadetships &amp; stipends.<br />Basic is free to build trust; organisations upgrade as they scale.</p>
       </div>
-      <div class="step-card" style="left:395px;top:375px;background:var(--ocean);color:#fff;">
-        <div style="font-size:34px;font-weight:800;">KSh 0</div>
-        <div style="font-size:12px;font-weight:700;color:#bae6fd;">Basic Free Tier</div>
+      <div class="step-card" style="left:415px;top:375px;background:var(--ocean);color:#fff;">
+        <div style="font-size:32px;font-weight:800;">KSh 0</div>
+        <div style="font-size:12px;font-weight:700;color:#ccfbf1;">Basic Free Tier</div>
       </div>
-      <div class="step-label" style="left:640px;top:418px;">8% paid contract fee<br />(0% on cadetships)</div>
+      <div class="step-label" style="left:655px;top:405px;">8% paid contract fee<br />(0% on cadetships)</div>
 
-      <div class="step-card" style="left:595px;top:210px;background:#fff;border:1.5px solid var(--border);">
-        <div style="font-size:34px;font-weight:800;color:var(--ocean);">4.5K</div>
+      <div class="step-card" style="left:600px;top:210px;background:#fff;border:1.5px solid var(--ocean);">
+        <div style="font-size:32px;font-weight:800;color:var(--ocean);">4.5K</div>
         <div style="font-size:12px;font-weight:700;color:var(--muted);">KSh / month · Pro</div>
       </div>
-      <div class="step-label" style="left:840px;top:255px;">Pro Employers<br />6% fee · 5 team seats</div>
+      <div class="step-label" style="left:840px;top:240px;">Pro Employers<br />6% fee · 5 team seats</div>
 
-      <div class="step-card" style="left:795px;top:45px;background:#fff;border:2px solid var(--navy);">
-        <div style="font-size:34px;font-weight:800;color:var(--navy);">15K</div>
+      <div class="step-card" style="left:785px;top:45px;background:#fff;border:2px solid var(--navy);">
+        <div style="font-size:32px;font-weight:800;color:var(--navy);">15K</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal);">KSh / month · Max</div>
       </div>
-      <div class="step-label" style="left:1035px;top:90px;width:140px;">Max Fleet<br />4% fee · 25 seats</div>
+      <div class="step-label" style="left:1022px;top:75px;width:155px;">Max Fleet<br />4% · 25 seats</div>
     </div>
-    <div class="footer"><span>Pricing hypothesis — automated KSh billing activates post-pilot.</span><span>5</span></div>
+    <div class="footer"><span style="color:var(--navy);font-weight:700;">Pricing hypothesis — automated KSh billing rolls out post-pilot.</span><span>5</span></div>
   </section>
 
   <!-- 6 -->
-  <section class="slide" id="slide-6">
+  <section class="slide bg-light-cranes" id="slide-6">
     <span class="brand-mark">Marinex</span>
     <h2 class="slide-heading">Validation Plan</h2>
     <div class="val-head">Pre-Pilot Roadmap (No Unverified Traction Claimed)</div>
     <div class="val-grid">
       <div>
-        <div style="font-size:14px;font-weight:700;color:var(--muted);">Step 1 · Field Discovery</div>
+        <div style="font-size:14px;font-weight:800;color:var(--navy);">Step 1 · Field Discovery</div>
         <div class="val-circle" style="background:var(--ocean);">Interviews<br />Cadets, Crew<br />&amp; Yards</div>
-        <p style="font-size:13px;color:var(--muted);">Validate urgent placement &amp; welfare gaps directly in Mombasa.</p>
+        <div class="val-cap">Validate urgent placement &amp; welfare gaps directly in Mombasa.</div>
       </div>
       <div>
-        <div style="font-size:14px;font-weight:700;color:var(--muted);">Step 2 · Controlled Trial</div>
+        <div style="font-size:14px;font-weight:800;color:var(--navy);">Step 2 · Controlled Trial</div>
         <div class="val-circle" style="background:var(--teal);">Live Pilot<br />Real Roles &amp;<br />Tracking</div>
-        <p style="font-size:13px;color:var(--muted);">Test real cadetships, welfare logs &amp; employer willingness to pay.</p>
+        <div class="val-cap">Test real cadetships, welfare logs &amp; employer willingness to pay.</div>
       </div>
     </div>
     <div class="footer"><span>Marinex · TUM BlueHack Track 3</span><span>6</span></div>
   </section>
 
   <!-- 7 -->
-  <section class="slide" id="slide-7">
+  <section class="slide bg-dark-vessel dark-text" id="slide-7">
     <span class="brand-mark">Marinex</span>
-    <h2 class="slide-heading">Ecosystem Focus</h2>
-    <div class="eco-grid">
-      <div>
-        <div style="font-size:19px;font-weight:800;color:var(--ocean);border-bottom:3px solid var(--ocean);padding-bottom:8px;">Three Core Stakeholder Groups</div>
-        <div class="eco-item">
-          <div class="eco-badge">01</div>
-          <div><h3 style="font-size:21px;margin-bottom:4px;">Cadets &amp; Seafarers</h3><p style="font-size:13.5px;color:var(--muted);">Skills verification, supervised sea-time placements &amp; welfare protection</p></div>
-        </div>
-        <div class="eco-item">
-          <div class="eco-badge">02</div>
-          <div><h3 style="font-size:21px;margin-bottom:4px;">Employers &amp; Yards</h3><p style="font-size:13.5px;color:var(--muted);">Faster discovery of vetted marine technicians &amp; structured contracts</p></div>
-        </div>
-        <div class="eco-item">
-          <div class="eco-badge">03</div>
-          <div><h3 style="font-size:21px;margin-bottom:4px;">Training &amp; Liaison</h3><p style="font-size:13.5px;color:var(--muted);">Aligned maritime safety courses &amp; authorised technical assistance</p></div>
-        </div>
+    <div class="eco-wrap">
+      <h2 style="font-size:38px;font-weight:800;">Ecosystem Focus</h2>
+      <p style="font-size:16px;font-weight:700;color:#ccfbf1;margin-top:8px;padding-bottom:10px;border-bottom:3px solid var(--teal);">Three Core Track 3 Stakeholder Groups</p>
+      <div class="eco-card">
+        <div class="eco-num">01</div>
+        <div><h3 style="font-size:20px;margin-bottom:4px;">Cadets &amp; Seafarers</h3><p style="font-size:13.5px;color:#e2e8f0;">Skills verification, supervised sea-time placements &amp; welfare protection</p></div>
       </div>
-      <div class="eco-tall"></div>
+      <div class="eco-card">
+        <div class="eco-num">02</div>
+        <div><h3 style="font-size:20px;margin-bottom:4px;">Employers &amp; Yards</h3><p style="font-size:13.5px;color:#e2e8f0;">Faster discovery of vetted marine technicians &amp; structured contracts</p></div>
+      </div>
+      <div class="eco-card">
+        <div class="eco-num">03</div>
+        <div><h3 style="font-size:20px;margin-bottom:4px;">Training &amp; Liaison</h3><p style="font-size:13.5px;color:#e2e8f0;">Aligned maritime safety courses &amp; authorised technical assistance</p></div>
+      </div>
     </div>
     <div class="footer"><span>Marinex · TUM BlueHack Track 3</span><span>7</span></div>
   </section>
 
   <!-- 8 -->
-  <section class="slide" id="slide-8">
+  <section class="slide bg-light-vessel" id="slide-8">
     <span class="brand-mark">Marinex</span>
     <h2 class="slide-heading">Competition</h2>
-    <div style="text-align:center;font-size:13px;font-weight:800;color:var(--teal);margin-top:24px;">MARITIME WELFARE &amp; SKILLS FOCUSED ↑</div>
-    <div class="matrix">
-      <div class="axis-v"></div>
-      <div class="axis-h"></div>
-      <div style="position:absolute;left:-105px;top:45%;font-size:12px;font-weight:800;color:var(--teal);">← INFORMAL</div>
-      <div style="position:absolute;right:-115px;top:45%;font-size:12px;font-weight:800;color:var(--teal);">DIGITAL →</div>
-      <div class="q-pill" style="left:65px;top:65px;">Paper Manning Agencies</div>
-      <div class="q-pill" style="left:80px;bottom:105px;color:var(--muted);">WhatsApp Groups</div>
-      <div class="q-pill" style="left:90px;bottom:30px;color:var(--muted);">Informal Brokers</div>
-      <div class="q-pill" style="right:85px;bottom:70px;color:var(--muted);">Generic Job Boards</div>
-      <div class="q-win">
-        <div style="font-size:26px;font-weight:800;">Marinex</div>
-        <div style="font-size:11px;font-weight:700;color:var(--sky);margin-top:4px;">Skills + Placements + Welfare</div>
+    <div class="matrix-box">
+      <div style="text-align:center;font-size:13px;font-weight:800;color:var(--teal);">MARITIME WELFARE &amp; SKILLS FOCUSED ↑</div>
+      <div class="matrix">
+        <div class="axis-v"></div>
+        <div class="axis-h"></div>
+        <div style="position:absolute;left:-95px;top:45%;font-size:12px;font-weight:800;color:var(--teal);">← INFORMAL</div>
+        <div style="position:absolute;right:-95px;top:45%;font-size:12px;font-weight:800;color:var(--teal);">DIGITAL →</div>
+        <div class="q-pill" style="left:55px;top:52px;">Paper Manning Agencies</div>
+        <div class="q-pill" style="left:70px;bottom:98px;color:var(--muted);">WhatsApp Groups</div>
+        <div class="q-pill" style="left:80px;bottom:24px;color:var(--muted);">Informal Brokers</div>
+        <div class="q-pill" style="right:75px;bottom:62px;color:var(--muted);">Generic Job Boards</div>
+        <div class="q-win">
+          <div style="font-size:26px;font-weight:800;">Marinex</div>
+          <div style="font-size:11px;font-weight:700;color:var(--sky);margin-top:4px;">Skills + Placements + Welfare</div>
+        </div>
       </div>
+      <div style="text-align:center;font-size:13px;font-weight:800;color:var(--muted);margin-top:10px;">↓ GENERIC / UNSTRUCTURED</div>
     </div>
-    <div style="text-align:center;font-size:13px;font-weight:800;color:var(--muted);margin-top:10px;">↓ GENERIC / UNSTRUCTURED</div>
     <div class="footer"><span>Marinex · TUM BlueHack Track 3</span><span>8</span></div>
   </section>
 
   <!-- 9 -->
-  <section class="slide" id="slide-9">
+  <section class="slide bg-light-cranes" id="slide-9">
     <span class="brand-mark">Marinex</span>
     <h2 class="slide-heading">Our Team</h2>
     <div class="team-grid">
@@ -502,24 +408,24 @@
   </section>
 
   <!-- 10 -->
-  <section class="slide" id="slide-10">
+  <section class="slide bg-dark-cranes dark-text" id="slide-10">
     <span class="brand-mark">Marinex</span>
     <h2 class="slide-heading">Our Ask</h2>
-    <p style="text-align:center;font-size:17px;margin-top:16px;">Partner with Marinex to pilot verified cadet placements and seafarer welfare tracking.</p>
+    <p style="text-align:center;font-size:17px;font-weight:700;color:#e0f2fe;margin-top:16px;">Partner with Marinex to pilot verified cadet placements and seafarer welfare tracking.</p>
     <div class="ask-wrap">
       <div class="ask-card">
         <div class="ask-head" style="background:var(--ocean);">Discovery Sprint</div>
-        <div style="font-size:36px;font-weight:800;margin-top:64px;">30 Days</div>
+        <div style="font-size:36px;font-weight:800;color:var(--navy);margin-top:64px;">30 Days</div>
         <p style="font-size:14px;color:var(--muted);margin-top:14px;">Cadet, seafarer &amp; employer<br />welfare interviews</p>
       </div>
       <div class="ask-card center">
-        <div class="ask-head" style="background:var(--navy);padding:22px;font-size:22px;">Industry Pilot</div>
+        <div class="ask-head" style="background:var(--navy-mid);padding:22px;font-size:22px;">Industry Pilot</div>
         <div style="font-size:40px;font-weight:800;color:var(--ocean);margin-top:82px;">Mombasa</div>
-        <p style="font-size:15px;font-weight:700;margin-top:16px;">Ports, shipyards &amp; maritime<br />training partners for Phase 1 pilot</p>
+        <p style="font-size:15px;font-weight:700;color:var(--text);margin-top:16px;">Ports, shipyards &amp; maritime<br />training partners for Phase 1 pilot</p>
       </div>
       <div class="ask-card">
         <div class="ask-head" style="background:var(--teal);">Track 3 Impact</div>
-        <div style="font-size:36px;font-weight:800;margin-top:64px;">100%</div>
+        <div style="font-size:36px;font-weight:800;color:var(--navy);margin-top:64px;">100%</div>
         <p style="font-size:14px;color:var(--muted);margin-top:14px;">Non-certification compliant<br />&amp; human-verified</p>
       </div>
     </div>
