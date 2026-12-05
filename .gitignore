@@ -19,8 +19,8 @@ next-env.d.ts
 # Logs & uploads
 logs/
 *.log
-uploads/
-!uploads/.gitkeep
+/uploads/*
+!/uploads/.gitkeep
 
 # Testing & coverage
 coverage/
